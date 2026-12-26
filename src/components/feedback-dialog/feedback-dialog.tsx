@@ -12,11 +12,12 @@ import Typography from '@mui/material/Typography'
 import { type FormEvent, useState } from 'react'
 import HowToVoteIcon from '@mui/icons-material/HowToVote'
 import SendIcon from '@mui/icons-material/Send'
-import { captureFeedback, captureMessage } from '@sentry/react'
+import { sendFeedback } from './send-feedback'
 
 export function FeedbackDialog() {
     const [open, setOpen] = useState(false)
     const [isSubmitted, setIsSubmitted] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
 
     function handleClose() {
@@ -39,14 +40,17 @@ export function FeedbackDialog() {
                 ) : (
                     <FormDialogChildren
                         errorMessage={errorMessage}
+                        isSubmitting={isSubmitting}
                         onClose={handleClose}
-                        onSubmit={ev =>
-                            submitFeedback(
+                        onSubmit={ev => {
+                            if (isSubmitting) return
+                            setIsSubmitting(true)
+                            void submitFeedback(
                                 ev,
                                 () => setIsSubmitted(true),
                                 setErrorMessage,
-                            )
-                        }
+                            ).finally(() => setIsSubmitting(false))
+                        }}
                     />
                 )}
             </Dialog>
@@ -54,7 +58,7 @@ export function FeedbackDialog() {
     )
 }
 
-function submitFeedback(
+async function submitFeedback(
     ev: FormEvent<HTMLFormElement>,
     onSubmit: () => void,
     onError: (message: string) => void,
@@ -77,14 +81,7 @@ function submitFeedback(
         return onError('Pesan minimal 10 karakter')
     }
 
-    captureFeedback({
-        name: formValues.name,
-        email: formValues.email,
-        message: formValues.message,
-        associatedEventId: captureMessage('Feedback'),
-    })
-
-    onSubmit()
+    await sendFeedback(formValues, onSubmit, onError)
 }
 
 function SuccessAlert({ onClose }: { onClose: () => void }) {
@@ -99,10 +96,12 @@ function SuccessAlert({ onClose }: { onClose: () => void }) {
 function FormDialogChildren({
     onSubmit,
     errorMessage,
+    isSubmitting,
     onClose,
 }: {
     onSubmit: (ev: FormEvent<HTMLFormElement>) => void
     errorMessage: string
+    isSubmitting: boolean
     onClose: () => void
 }) {
     return (
@@ -163,8 +162,9 @@ function FormDialogChildren({
                     variant="contained"
                     endIcon={<SendIcon />}
                     type="submit"
-                    form="feedback-form">
-                    Kirim
+                    form="feedback-form"
+                    disabled={isSubmitting}>
+                    {isSubmitting ? 'Mengirim…' : 'Kirim'}
                 </Button>
             </DialogActions>
         </>
