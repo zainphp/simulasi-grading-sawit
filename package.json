@@ -5,8 +5,8 @@
     "versionDate": "2025-12-14",
     "type": "module",
     "scripts": {
-        "build": "next build --webpack",
-        "dev": "next dev --webpack",
+        "build": "next build",
+        "dev": "next dev",
         "start": "next start",
         "lint": "biome check",
         "lint:fix": "biome check --write",
@@ -20,17 +20,18 @@
         "@mui/material": "^7.3.11",
         "@mui/material-nextjs": "^7.3.10",
         "@sentry/nextjs": "^10.78.2",
-        "@serwist/next": "^9.6.0",
         "dayjs": "^1.11.23",
         "firebase": "^13.5.1",
         "next": "^16.5.3"
     },
     "devDependencies": {
         "@biomejs/biome": "2.3.8",
+        "@serwist/turbopack": "^9.6.0",
         "@types/node": "^22.20.8",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "babel-plugin-react-compiler": "^1.0.0",
+        "esbuild": "^0.28.2",
         "serwist": "^9.6.0",
         "typescript": "^5.9.3"
     }
